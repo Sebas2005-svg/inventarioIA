@@ -1,0 +1,38 @@
+.admin__usuario {
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+}
+
+.admin__usuario span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.admin__de {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.admin__cuota {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 160px;
+}
+
+.admin__cuota .progress {
+  flex: 1;
+  height: 8px;
+}
+
+.admin__cuota span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.admin__denegado {
+  background: #fee2e2;
+  color: var(--danger);
+}

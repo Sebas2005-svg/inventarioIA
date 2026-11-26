@@ -1,0 +1,172 @@
+.demo__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr);
+  align-items: center;
+  gap: 24px;
+}
+
+.demo__card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  height: 100%;
+}
+
+.demo__card--result {
+  border-color: var(--green-200);
+  box-shadow: var(--shadow);
+}
+
+.demo__card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.demo__badge {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+}
+
+.demo__badge--green {
+  background: var(--green-100);
+  border-color: var(--green-200);
+  color: var(--green-800);
+}
+
+.demo__file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.demo__fields {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.demo__field {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  font-size: 14px;
+}
+
+.demo__field + .demo__field {
+  border-top: 1px solid var(--line);
+}
+
+.demo__field dt {
+  padding: 10px 12px;
+  background: var(--surface-2);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  color: var(--muted);
+  border-right: 1px solid var(--line);
+}
+
+.demo__field dd {
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.demo__arrow {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--green-600);
+  box-shadow: 0 0 0 8px var(--green-100);
+}
+
+.demo__out + .demo__out {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.demo__out-label {
+  display: flex;
+  justify-content: space-between;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  color: var(--green-700);
+  margin-bottom: 6px;
+}
+
+.demo__out-label em {
+  font-style: normal;
+  color: var(--muted);
+}
+
+.demo__out p {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.demo__out .demo__out-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.demo__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.demo__tags span {
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--green-50);
+  border: 1px solid var(--green-200);
+  color: var(--green-800);
+}
+
+@media (max-width: 900px) {
+  .demo__grid {
+    grid-template-columns: 1fr;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .demo__arrow {
+    margin: 0 auto;
+    transform: rotate(90deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .demo__card {
+    padding: 18px;
+  }
+  .demo__field {
+    grid-template-columns: 1fr;
+  }
+  .demo__field dt {
+    border-right: 0;
+    padding-bottom: 4px;
+  }
+  .demo__field dd {
+    padding-top: 6px;
+  }
+}

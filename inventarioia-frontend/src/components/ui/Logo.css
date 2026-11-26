@@ -1,0 +1,33 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--green-600);
+}
+
+.logo__mark {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.logo__text {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.logo__text strong {
+  color: var(--green-600);
+  font-weight: 800;
+}
+
+.logo--inverted .logo__text {
+  color: #fff;
+}
+
+.logo--inverted .logo__text strong {
+  color: var(--green-200);
+}

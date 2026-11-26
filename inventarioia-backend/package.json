@@ -1,0 +1,23 @@
+{
+  "name": "inventarioia-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "API de InventarioIA (Node.js + Express): carga de catálogos, generación con Gemini y control de planes.",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file=.env src/index.js",
+    "start": "node --env-file=.env src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@google/genai": "^2.1.0",
+    "cors": "^2.8.5",
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0",
+    "firebase-admin": "^13.4.0",
+    "multer": "^2.0.2"
+  }
+}

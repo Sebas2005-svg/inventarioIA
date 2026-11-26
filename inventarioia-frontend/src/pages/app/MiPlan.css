@@ -1,0 +1,196 @@
+.plan-actual {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 32px;
+  align-items: center;
+}
+
+.plan-actual__label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--green-700);
+}
+
+.plan-actual h2 {
+  margin-top: 4px;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.plan-actual h2 small {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.plan-actual__uso-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.plan-actual__uso-head strong {
+  color: var(--ink);
+}
+
+.plan-actual__uso p {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.planes__titulo {
+  margin: 36px 0 16px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.planes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.plan-op {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.plan-op.is-actual {
+  border: 2px solid var(--green-600);
+}
+
+.plan-op__badge {
+  position: absolute;
+  top: -12px;
+  left: 20px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--green-600);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.plan-op h3 {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.plan-op__precio {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.plan-op__precio strong {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.plan-op__filas {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--green-50);
+  color: var(--green-900);
+  font-size: 15px;
+}
+
+.plan-op__desc {
+  margin: 12px 0 20px;
+  font-size: 14px;
+  color: var(--muted);
+  flex-grow: 1;
+}
+
+.planes__incluye {
+  margin-top: 20px;
+}
+
+.planes__incluye ul {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px 20px;
+  color: var(--ink-2);
+}
+
+.planes__incluye li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.planes__incluye svg {
+  color: var(--green-600);
+  flex-shrink: 0;
+}
+
+/* ---------- Modal de cambio ---------- */
+.cambio {
+  display: grid;
+  gap: 10px;
+}
+
+.cambio__fila {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 15px;
+}
+
+.cambio__fila span {
+  color: var(--muted);
+}
+
+.cambio__fila--nuevo {
+  background: var(--green-50);
+  border: 1px solid var(--green-200);
+}
+
+.cambio__nota {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cambio__nota svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+@media (max-width: 860px) {
+  .plan-actual {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .planes {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lote__bloque {
+  margin-bottom: 20px;
+}

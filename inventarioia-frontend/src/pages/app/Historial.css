@@ -1,0 +1,72 @@
+.historial__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.historial__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.chip:hover {
+  border-color: var(--green-600);
+}
+
+.chip.is-active {
+  background: var(--green-700);
+  border-color: var(--green-700);
+  color: #fff;
+}
+
+.historial__buscar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #cfd8d3;
+  border-radius: 10px;
+  color: var(--muted);
+  min-width: 240px;
+}
+
+.historial__buscar:focus-within {
+  border-color: var(--green-600);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+}
+
+.historial__buscar input {
+  border: 0;
+  outline: none;
+  font: inherit;
+  font-size: 15px;
+  width: 100%;
+  background: none;
+  color: var(--ink);
+}
+
+.historial__error {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 600px) {
+  .historial__buscar {
+    min-width: 0;
+    width: 100%;
+  }
+}

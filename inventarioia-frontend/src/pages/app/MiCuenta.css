@@ -1,0 +1,98 @@
+.cuenta__datos {
+  margin: 16px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cuenta__datos dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cuenta__datos dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cuenta__datos a {
+  margin-left: 6px;
+  font-size: 14px;
+  color: var(--green-700);
+}
+
+.cuenta__texto {
+  margin: 6px 0 16px;
+  color: var(--muted);
+}
+
+.cuenta__alerta {
+  margin-bottom: 16px;
+}
+
+.cuenta__lista {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  color: var(--ink-2);
+}
+
+.cuenta__lista li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.cuenta__lista svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--green-600);
+}
+
+.cuenta__lista a {
+  color: var(--green-700);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.cuenta__peligro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-color: #fecaca;
+}
+
+.cuenta__peligro .cuenta__texto {
+  margin-bottom: 0;
+}
+
+.cuenta__modal {
+  display: grid;
+  gap: 14px;
+}
+
+/* Estilo de casilla reutilizado desde las pantallas de cuenta */
+.cuenta__modal .auth__consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+}
+
+.cuenta__modal .auth__consent input {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--danger);
+}
+
+@media (max-width: 700px) {
+  .cuenta__datos {
+    grid-template-columns: 1fr;
+  }
+}
