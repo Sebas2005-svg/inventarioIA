@@ -1,0 +1,265 @@
+/* ==========================================================
+   Panel de administración
+   ========================================================== */
+
+.adm-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 1000px) {
+  .adm-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.adm-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.adm-grid > .card + .card {
+  margin-top: 0;
+}
+
+@media (max-width: 1000px) {
+  .adm-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.adm-nota {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Gráfico de barras (fichas por día) ---------- */
+.adm-chart {
+  position: relative;
+}
+
+.adm-chart__plot {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 180px;
+  padding-top: 8px;
+  border-bottom: 1px solid var(--line);
+  background-image: linear-gradient(to top, var(--line) 1px, transparent 1px);
+  background-size: 100% 25%;
+}
+
+.adm-chart__col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  cursor: default;
+}
+
+.adm-chart__bar {
+  width: 100%;
+  min-height: 0;
+  background: var(--green-600);
+  border-radius: 4px 4px 0 0;
+}
+
+.adm-chart__col:hover .adm-chart__bar,
+.adm-chart__col:focus-visible .adm-chart__bar {
+  background: var(--green-800);
+}
+
+.adm-chart__col:focus-visible {
+  outline: none;
+}
+
+.adm-chart__eje {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.adm-chart__max {
+  position: absolute;
+  top: -2px;
+  right: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.adm-tip {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.adm-tip strong {
+  display: block;
+}
+
+/* ---------- Planes ---------- */
+.adm-planes {
+  display: grid;
+  gap: 14px;
+}
+
+.adm-plan__fila {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.adm-plan__fila span {
+  color: var(--muted);
+}
+
+/* ---------- Tablas ---------- */
+.adm-usuario {
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+}
+
+.adm-usuario span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.adm-acciones {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.adm-acciones--columna {
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 128px;
+}
+
+.adm-select {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.adm-uso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 140px;
+}
+
+.adm-uso .progress {
+  flex: 1;
+  height: 8px;
+}
+
+.adm-uso span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.adm-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.adm-filtros input {
+  flex: 1;
+  min-width: 220px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+}
+
+.adm-fila--suspendida td {
+  background: #fef2f2;
+}
+
+/* ---------- Estado del sistema ---------- */
+.adm-estado {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1000px) {
+  .adm-estado {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.adm-estado__item {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.adm-estado__item h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.adm-estado__item p {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.adm-estado__item small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.adm-motivos {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.adm-detalle {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -44,9 +44,9 @@ export const COLUMNAS_SALIDA = ['titulo_seo', 'descripcion', 'etiquetas'];
 
 /** Planes (Tabla 4 del Informe de Formulación y Diseño). */
 export const PLANES = [
-  { id: 'gratuito', nombre: 'Gratuito', limite: 30 },
-  { id: 'emprende', nombre: 'Emprende', limite: 300 },
-  { id: 'pro', nombre: 'Pro', limite: 1500 },
+  { id: 'gratuito', nombre: 'Gratuito', limite: 30, precio: 0 },
+  { id: 'emprende', nombre: 'Emprende', limite: 300, precio: 6990 },
+  { id: 'pro', nombre: 'Pro', limite: 1500, precio: 14990 },
 ];
 
 export const planDe = (id) => PLANES.find((p) => p.id === id) || PLANES[0];

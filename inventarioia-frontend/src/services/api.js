@@ -87,6 +87,20 @@ const apiReal = {
   editarFichaIndividual: (fichaId, cambios) => solicitud(`/fichas/${fichaId}`, { method: 'PATCH', body: cambios }),
   eliminarDatos: () => solicitud('/cuenta', { method: 'DELETE' }),
   consumoAdmin: () => solicitud('/admin/consumo'),
+
+  // Panel de administración
+  adminUsuarios: () => solicitud('/admin/usuarios'),
+  adminActualizarUsuario: (uid, cambios) => solicitud(`/admin/usuarios/${uid}`, { method: 'PATCH', body: cambios }),
+  adminReiniciarUso: (uid) => solicitud(`/admin/usuarios/${uid}/reiniciar-uso`, { method: 'POST' }),
+  adminMetricas: () => solicitud('/admin/metricas'),
+  adminLotesConError: () => solicitud('/admin/lotes-con-error'),
+  adminReprocesar: (uid, loteId) => solicitud(`/admin/lotes/${uid}/${loteId}/reprocesar`, { method: 'POST' }),
+  adminEstado: () => solicitud('/admin/estado'),
+  async adminExportar(formato = 'xlsx') {
+    const { blob, nombre } = await solicitud(`/admin/exportar?formato=${formato}`, { blob: true });
+    descargarBlob(blob, nombre || `consumo_inventarioia.${formato}`);
+  },
+  adminAuditoria: () => solicitud('/admin/auditoria'),
   cambiarPlan: (planId) => solicitud('/planes/cambiar', { method: 'POST', body: { plan: planId } }),
 };
 

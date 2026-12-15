@@ -22,6 +22,18 @@ export default function Admin() {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(null);
   const [cargando, setCargando] = useState(false);
+  const [exportando, setExportando] = useState(null);
+
+  const exportar = async (formato) => {
+    setExportando(formato);
+    try {
+      await api.adminExportar(formato);
+    } catch (e) {
+      setError(e);
+    } finally {
+      setExportando(null);
+    }
+  };
 
   const cargar = async () => {
     setCargando(true);
@@ -70,7 +82,7 @@ export default function Admin() {
     <>
       <div className="page-head">
         <div>
-          <h1>Panel de administración</h1>
+          <h1>Consumo de IA</h1>
           <p>
             Consumo de la API de IA en {MESES[mes - 1]} {anio}. Cuota diaria configurada: {numero(datos.cuotaDiaria)}{' '}
             solicitudes.
@@ -80,6 +92,14 @@ export default function Admin() {
           <Button variant="secondary" onClick={cargar} disabled={cargando}>
             {cargando ? <Spinner size={16} /> : <Icon name="refresh" size={18} />}
             Actualizar
+          </Button>
+          <Button variant="secondary" onClick={() => exportar('csv')} disabled={Boolean(exportando)}>
+            {exportando === 'csv' ? <Spinner size={16} /> : <Icon name="download" size={18} />}
+            Exportar CSV
+          </Button>
+          <Button onClick={() => exportar('xlsx')} disabled={Boolean(exportando)}>
+            {exportando === 'xlsx' ? <Spinner size={16} /> : <Icon name="download" size={18} />}
+            Exportar Excel
           </Button>
         </div>
       </div>

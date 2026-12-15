@@ -7,7 +7,13 @@ import './AppLayout.css';
 import './AdminLayout.css';
 
 /** Menú de la cuenta de administración: no incluye las funciones del cliente. */
-const enlaces = [{ to: '/admin', label: 'Consumo de IA', icon: 'shield', end: true }];
+const enlaces = [
+  { to: '/admin', label: 'Resumen', icon: 'home', end: true },
+  { to: '/admin/usuarios', label: 'Usuarios', icon: 'user' },
+  { to: '/admin/consumo', label: 'Consumo de IA', icon: 'sparkles' },
+  { to: '/admin/soporte', label: 'Soporte', icon: 'alert' },
+  { to: '/admin/auditoria', label: 'Auditoría', icon: 'history' },
+];
 
 function LateralAdmin({ onNavegar }) {
   const { usuario, cerrarSesion } = useAuth();

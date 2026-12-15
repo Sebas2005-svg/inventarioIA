@@ -30,11 +30,16 @@ export function autenticacion({ repo, verificarToken }) {
       usuario = await repo.guardarUsuario(datos.uid, { negocio: datos.name });
     }
 
+    const esAdminCuenta = datos.admin === true || config.adminEmails.includes(String(datos.email || '').toLowerCase());
+    if (usuario.suspendido && !esAdminCuenta) {
+      return next(new ApiError('Tu cuenta está suspendida. Escríbenos a soporte para reactivarla.', 403));
+    }
+
     req.usuario = {
       ...usuario,
       uid: datos.uid,
       email: datos.email || usuario.email,
-      admin: datos.admin === true || config.adminEmails.includes(String(datos.email || '').toLowerCase()),
+      admin: esAdminCuenta,
     };
     next();
   };

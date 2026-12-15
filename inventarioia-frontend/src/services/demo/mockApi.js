@@ -12,7 +12,7 @@
  */
 import { leer, guardar, borrar, nuevoId, esperar } from './storage';
 import { generarFicha } from '../../lib/generadorDemo';
-import { leerArchivo, descargarPlantilla as plantillaLocal, descargarResultado as resultadoLocal } from '../../lib/excel';
+import { leerArchivo, descargarPlantilla as plantillaLocal, descargarResultado as resultadoLocal, descargarTabla } from '../../lib/excel';
 import { validarArchivo, validarContenido } from '../../lib/validacion';
 import { plans } from '../../data/landing';
 import { ApiError, LimiteError } from '../errores';
@@ -37,15 +37,17 @@ function guardarDatos(uid, d) {
 /** Filas ocupadas este mes: completadas + reservadas en proceso. Las fallidas no cuentan (HU-20). */
 function calcularUso(d) {
   const mes = mesActual();
+  // El administrador puede reiniciar el contador del mes: solo cuentan las fichas posteriores.
+  const desde = d.reinicio?.mes === mes ? d.reinicio.t : 0;
   let usadas = 0;
   d.lotes.forEach((l) =>
     l.fichas.forEach((f) => {
-      if (f.estado === 'completada' && mesDe(f.terminada) === mes) usadas++;
+      if (f.estado === 'completada' && mesDe(f.terminada) === mes && f.terminada > desde) usadas++;
       if (f.estado === 'pendiente') usadas++;
     })
   );
   d.individuales.forEach((f) => {
-    if (mesDe(f.terminada) === mes) usadas++;
+    if (mesDe(f.terminada) === mes && f.terminada > desde) usadas++;
   });
   const plan = plans.find((p) => p.id === d.plan) || plans[0];
   return { plan: plan.id, nombrePlan: plan.name, limite: plan.limite, usadas, disponibles: Math.max(0, plan.limite - usadas), mes };
@@ -169,8 +171,50 @@ export function crearMockApi(obtenerUid, obtenerEmail = () => null) {
   const uid = () => {
     const u = obtenerUid();
     if (!u) throw new ApiError('Tu sesión expiró. Vuelve a iniciar sesión.', 401);
+    if (datos(u).suspendido && !esAdmin(obtenerEmail())) {
+      throw new ApiError('Tu cuenta está suspendida. Escríbenos a soporte para reactivarla.', 403);
+    }
     return u;
   };
+
+  /* ---------- Panel de administración (modo demostración) ---------- */
+  const soloAdmin = () => {
+    uid();
+    if (!esAdmin(obtenerEmail())) throw new ApiError('No tienes permisos de administración para ver esta sección.', 403);
+  };
+  const clientes = () => Object.values(leer('cuentas', {})).filter((c) => !esAdmin(c.email));
+  const auditar = (accion, objetivo = '', detalle = '') => {
+    const log = leer('auditoria', []);
+    log.unshift({ id: nuevoId(), fecha: Date.now(), admin: obtenerEmail() || '', accion, objetivo, detalle });
+    guardar('auditoria', log.slice(0, 100));
+  };
+  const precioDe = (p) => Number(String(p.price).replace(/\D/g, '')) || 0;
+  function filaUsuario(c) {
+    const d = datos(c.uid);
+    d.lotes.forEach(avanzar);
+    const uso = calcularUso(d);
+    const plan = plans.find((p) => p.id === d.plan) || plans[0];
+    return {
+      uid: c.uid,
+      email: c.email,
+      negocio: c.negocio || '',
+      plan: plan.id,
+      nombrePlan: plan.name,
+      limite: plan.limite,
+      usadas: uso.usadas,
+      porcentajeUso: Math.round((uso.usadas / plan.limite) * 1000) / 10,
+      solicitudesMes: consumo(d).solicitudesMes,
+      cargas: d.lotes.length,
+      creado: c.creado || null,
+      ultimoAcceso: c.ultimoAcceso || null,
+      suspendido: Boolean(d.suspendido),
+    };
+  }
+  function clienteOError(id) {
+    const c = clientes().find((x) => x.uid === id);
+    if (!c) throw new ApiError('No encontramos ese usuario.', 404);
+    return c;
+  }
 
   return {
     async descargarPlantilla() {
@@ -426,6 +470,187 @@ export function crearMockApi(obtenerUid, obtenerEmail = () => null) {
         total: { ...total, porcentajeCuotaDiaria: Math.round((total.solicitudesHoy / CUOTA_DIARIA_IA) * 1000) / 10 },
         usuarios: usuarios.sort((a, b) => b.solicitudesMes - a.solicitudesMes),
       };
+    },
+
+    /** GET /api/admin/usuarios */
+    async adminUsuarios() {
+      soloAdmin();
+      await esperar(250);
+      return clientes().map(filaUsuario).sort((a, b) => (b.creado || 0) - (a.creado || 0));
+    },
+
+    /** PATCH /api/admin/usuarios/:uid */
+    async adminActualizarUsuario(id, { plan, suspendido } = {}) {
+      soloAdmin();
+      const c = clienteOError(id);
+      const d = datos(id);
+      await esperar(300);
+      if (plan !== undefined) {
+        const nuevo = plans.find((p) => p.id === plan);
+        if (!nuevo) throw new ApiError('Plan no válido.', 400);
+        const antes = plans.find((p) => p.id === d.plan) || plans[0];
+        if (nuevo.id !== antes.id) {
+          d.plan = nuevo.id;
+          auditar('Cambiar plan', c.email, `${antes.name} → ${nuevo.name}`);
+        }
+      }
+      if (suspendido !== undefined) {
+        d.suspendido = Boolean(suspendido);
+        auditar(d.suspendido ? 'Suspender cuenta' : 'Reactivar cuenta', c.email);
+      }
+      guardarDatos(id, d);
+      return filaUsuario(c);
+    },
+
+    /** POST /api/admin/usuarios/:uid/reiniciar-uso */
+    async adminReiniciarUso(id) {
+      soloAdmin();
+      const c = clienteOError(id);
+      const d = datos(id);
+      const antes = calcularUso(d).usadas;
+      d.reinicio = { mes: mesActual(), t: Date.now() };
+      guardarDatos(id, d);
+      auditar('Reiniciar contador del mes', c.email, `${antes} filas → 0 (${mesActual()})`);
+      await esperar(250);
+      return filaUsuario(c);
+    },
+
+    /** GET /api/admin/metricas */
+    async adminMetricas() {
+      soloAdmin();
+      await esperar(300);
+      const mes = mesActual();
+      const hoyN = Number(hoy().slice(8));
+      const porDia = Object.fromEntries(
+        Array.from({ length: hoyN }, (_, i) => `${mes}-${String(i + 1).padStart(2, '0')}`).map((d) => [d, { dia: d, fichas: 0, errores: 0, solicitudes: 0 }])
+      );
+      const planesM = plans.map((p) => ({ id: p.id, nombre: p.name, precio: precioDe(p), clientes: 0 }));
+      let suspendidos = 0, completadas = 0, errores = 0, duracion = 0, medidos = 0, filasMes = 0, solicitudesMes = 0;
+      const cercaDelLimite = [];
+      clientes().forEach((c) => {
+        const fila = filaUsuario(c);
+        const d = datos(c.uid);
+        if (fila.suspendido) suspendidos++;
+        else planesM.find((p) => p.id === fila.plan).clientes++;
+        const k = consumo(d);
+        filasMes += k.filasMes;
+        solicitudesMes += k.solicitudesMes;
+        if (fila.usadas / fila.limite >= 0.8) {
+          cercaDelLimite.push({ uid: c.uid, email: c.email, negocio: c.negocio || '', plan: fila.nombrePlan, usadas: fila.usadas, limite: fila.limite });
+        }
+        d.lotes.forEach((l) => {
+          if (l.fin && mesDe(l.fin) === mes && l.duracionMs) {
+            duracion += l.duracionMs;
+            medidos += l.fichas.length;
+          }
+          l.fichas.forEach((f) => {
+            if (!f.terminada || mesDe(f.terminada) !== mes) return;
+            const dd = porDia[diaDe(f.terminada)];
+            if (dd) dd.solicitudes += f.intentos || 1;
+            if (f.estado === 'completada') { completadas++; if (dd) dd.fichas++; }
+            if (f.estado === 'error') { errores++; if (dd) dd.errores++; }
+          });
+        });
+        d.individuales.forEach((f) => {
+          if (!f.terminada || mesDe(f.terminada) !== mes) return;
+          completadas++;
+          const dd = porDia[diaDe(f.terminada)];
+          if (dd) { dd.fichas++; dd.solicitudes++; }
+        });
+      });
+      return {
+        mes,
+        clientes: planesM.reduce((t, p) => t + p.clientes, 0) + suspendidos,
+        suspendidos,
+        planes: planesM,
+        ingresosMensuales: planesM.reduce((t, p) => t + p.clientes * p.precio, 0),
+        filasMes,
+        solicitudesMes,
+        fichasMes: completadas,
+        erroresMes: errores,
+        tasaError: completadas + errores ? Math.round((errores / (completadas + errores)) * 1000) / 10 : 0,
+        tiempoPromedioMs: medidos ? Math.round(duracion / medidos) : null,
+        porDia: Object.values(porDia),
+        cercaDelLimite,
+      };
+    },
+
+    /** GET /api/admin/lotes-con-error */
+    async adminLotesConError() {
+      soloAdmin();
+      await esperar(250);
+      const lista = [];
+      clientes().forEach((c) => {
+        const d = datos(c.uid);
+        d.lotes.forEach((l) => {
+          avanzar(l);
+          const fallidas = l.fichas.filter((f) => f.estado === 'error');
+          if (!fallidas.length || ['en_cola', 'procesando'].includes(l.estado)) return;
+          lista.push({
+            uid: c.uid, email: c.email, negocio: c.negocio || '', loteId: l.id, nombreArchivo: l.nombreArchivo, creado: l.creado,
+            completadas: l.fichas.filter((f) => f.estado === 'completada').length,
+            conError: fallidas.length,
+            motivos: [...new Set(fallidas.map((f) => f.error).filter(Boolean))].slice(0, 3),
+          });
+        });
+        guardarDatos(c.uid, d);
+      });
+      return lista.sort((a, b) => b.creado - a.creado);
+    },
+
+    /** POST /api/admin/lotes/:uid/:loteId/reprocesar */
+    async adminReprocesar(id, loteId) {
+      soloAdmin();
+      const c = clienteOError(id);
+      const { d, lote } = obtener(id, loteId);
+      const numeros = lote.fichas.filter((f) => f.estado === 'error').map((f) => f.numero);
+      if (!numeros.length) throw new ApiError('Esta carga no tiene filas con error.', 409);
+      iniciarFilas(lote, numeros);
+      guardarDatos(id, d);
+      auditar('Reprocesar lote', c.email, `${lote.nombreArchivo} (${lote.id})`);
+      await esperar(300);
+      return detalle(lote);
+    },
+
+    /** GET /api/admin/estado */
+    async adminEstado() {
+      soloAdmin();
+      const t0 = Date.now();
+      await esperar(200);
+      let solicitudesHoy = 0;
+      let pendientes = 0;
+      clientes().forEach((c) => {
+        const d = datos(c.uid);
+        solicitudesHoy += consumo(d).solicitudesHoy;
+        pendientes += d.lotes.filter((l) => ['en_cola', 'procesando'].includes(l.estado)).length;
+      });
+      return {
+        repositorio: { nombre: 'navegador (demo)', ok: true, latenciaMs: Date.now() - t0 },
+        ia: { nombre: 'simulada' },
+        cola: { pendientes },
+        cuota: { solicitudesHoy, cuotaDiaria: CUOTA_DIARIA_IA, porcentaje: Math.round((solicitudesHoy / CUOTA_DIARIA_IA) * 1000) / 10 },
+        servidor: { inicio: null, activoSeg: null, node: 'navegador' },
+      };
+    },
+
+    /** GET /api/admin/exportar */
+    async adminExportar(formato = 'xlsx') {
+      soloAdmin();
+      const mes = mesActual();
+      const f = (t) => (t ? new Date(t).toISOString().slice(0, 10) : '');
+      const encabezado = ['Negocio', 'Correo', 'Plan', 'Límite', 'Filas usadas', '% del plan', 'Solicitudes IA', 'Cargas', 'Registro', 'Último acceso', 'Estado'];
+      const filas = clientes().map(filaUsuario).map((u) => [
+        u.negocio, u.email, u.nombrePlan, u.limite, u.usadas, u.porcentajeUso, u.solicitudesMes, u.cargas, f(u.creado), f(u.ultimoAcceso), u.suspendido ? 'Suspendida' : 'Activa',
+      ]);
+      auditar('Exportar consumo', '', `${mes} · ${formato}`);
+      descargarTabla([encabezado, ...filas], `consumo_inventarioia_${mes}`, formato, `Consumo ${mes}`);
+    },
+
+    /** GET /api/admin/auditoria */
+    async adminAuditoria() {
+      soloAdmin();
+      await esperar(200);
+      return leer('auditoria', []);
     },
 
     /** POST /api/planes/cambiar · cambio de plan simulado, sin cobro (HU-21). */

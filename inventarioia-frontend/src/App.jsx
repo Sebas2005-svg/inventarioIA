@@ -19,6 +19,10 @@ import Productos from './pages/app/Productos';
 import MiCuenta from './pages/app/MiCuenta';
 import Admin from './pages/app/Admin';
 import Terminos from './pages/Terminos';
+import Resumen from './pages/admin/Resumen';
+import Usuarios from './pages/admin/Usuarios';
+import Soporte from './pages/admin/Soporte';
+import Auditoria from './pages/admin/Auditoria';
 
 export default function App() {
   return (
@@ -55,7 +59,11 @@ export default function App() {
         {/* Panel de administración (HU-23): cuenta y vista separadas del cliente */}
         <Route element={<RutaAdmin />}>
           <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<Admin />} />
+            <Route index element={<Resumen />} />
+            <Route path="usuarios" element={<Usuarios />} />
+            <Route path="consumo" element={<Admin />} />
+            <Route path="soporte" element={<Soporte />} />
+            <Route path="auditoria" element={<Auditoria />} />
           </Route>
         </Route>
 

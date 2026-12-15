@@ -140,7 +140,8 @@ const demoImpl = {
     const cuentas = leer('cuentas', {});
     if (cuentas[correo]) throw new AuthError(MENSAJES['auth/email-already-in-use']);
     const sal = nuevoId();
-    const cuenta = { uid: nuevoId('u_'), email: correo, negocio, sal, hash: await hash(password, sal) };
+    const ahora = Date.now();
+    const cuenta = { uid: nuevoId('u_'), email: correo, negocio, sal, hash: await hash(password, sal), creado: ahora, ultimoAcceso: ahora };
     cuentas[correo] = cuenta;
     guardar('cuentas', cuentas);
     guardar('sesion', cuenta.uid);
@@ -153,6 +154,9 @@ const demoImpl = {
     if (!cuenta || cuenta.hash !== (await hash(password, cuenta.sal))) {
       throw new AuthError(MENSAJES['auth/invalid-credential']);
     }
+    const cuentas = leer('cuentas', {});
+    cuentas[cuenta.email] = { ...cuenta, ultimoAcceso: Date.now() };
+    guardar('cuentas', cuentas);
     guardar('sesion', cuenta.uid);
     notificar();
     return sesionActual();

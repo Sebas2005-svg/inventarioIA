@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto';
 const copia = (x) => (x == null ? x : structuredClone(x));
 
 export function crearRepositorioMemoria() {
+  const auditoria = [];
   const usuarios = new Map(); // uid -> { datos, uso: Map(mes -> uso), lotes: Map(id -> {lote, fichas: Map}), individuales: Map }
 
   const u = (uid) => {
@@ -46,6 +47,21 @@ export function crearRepositorioMemoria() {
       actual.solicitudes += solicitudes;
       if (dia && solicitudes) actual.porDia[dia] = (actual.porDia[dia] || 0) + solicitudes;
       x.uso.set(mes, actual);
+    },
+
+    async reiniciarFilas(uid, mes) {
+      const x = u(uid);
+      const actual = x.uso.get(mes) ?? { filas: 0, reservadas: 0, solicitudes: 0, porDia: {} };
+      actual.filas = 0;
+      x.uso.set(mes, actual);
+    },
+
+    /* ---------- Auditoría de administración ---------- */
+    async registrarAuditoria(entrada) {
+      auditoria.push({ ...copia(entrada), id: randomUUID() });
+    },
+    async listarAuditoria(limite = 100) {
+      return auditoria.slice().sort((a, b) => b.fecha - a.fecha).slice(0, limite).map(copia);
     },
 
     /* ---------- Lotes ---------- */

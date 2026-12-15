@@ -68,13 +68,14 @@ Este documento describe lo que el frontend espera del backend Node.js + Express 
 | Método y ruta | Cuerpo | Respuesta | HU |
 | --- | --- | --- | --- |
 | `GET /plantilla` | — | Archivo .xlsx (`Content-Disposition: attachment; filename="..."`) | HU-05 |
-| `POST /lotes` | `multipart/form-data`, campo `archivo` | Lote en estado `validado`, o `400` / `422` con el motivo | HU-06, HU-07 |
+| `POST /lotes` | `multipart/form-data`, campo `archivo` | `201` y el lote en estado `validado`, o `400` / `413` / `422` con el motivo | HU-06, HU-07 |
 | `POST /lotes/:id/procesar` | `{}` o `{ "cantidad": 12 }` | Lote en `en_cola`. Sin `cantidad` y sin filas suficientes → `402` | HU-08, HU-22 |
 | `GET /lotes/:id` | — | Lote con `fichas` (el frontend lo consulta cada 2 s mientras está en proceso) | HU-08 |
 | `POST /lotes/:id/reprocesar` | — | Lote en `en_cola`, procesando solo las fichas con `error` | HU-13 |
 | `GET /lotes/:id/resultado?formato=xlsx\|csv` | — | Archivo con las columnas originales más `titulo_seo`, `descripcion` y `etiquetas`. Si pasaron más de 90 días → `410` | HU-12, HU-24 |
 | `GET /lotes` | — | Lista de lotes **sin** `fichas`, más recientes primero, últimos 90 días | HU-18 |
-| `PATCH /fichas/:id` | `{ "titulo_seo", "descripcion", "etiquetas": [] }` | Ficha actualizada con `editada: true` | HU-16 |
+| `PATCH /lotes/:loteId/fichas/:fichaId` | `{ "titulo_seo", "descripcion", "etiquetas": [] }` | Ficha actualizada con `editada: true` | HU-16 |
+| `PATCH /fichas/:id` | Igual que la anterior | Ficha individual actualizada | HU-16 |
 | `GET /uso` | — | Uso | HU-20 |
 | `POST /planes/cambiar` | `{ "plan": "emprende" }` | Uso con el nuevo límite (cobro simulado en el prototipo) | HU-21 |
 | `POST /fichas` | Datos de un producto (mismas claves que la plantilla) | Ficha individual completada. Sin filas disponibles → `402` | HU-14 |
@@ -114,3 +115,22 @@ Este documento describe lo que el frontend espera del backend Node.js + Express 
 
 - Cada llamada a Gemini cuenta como una solicitud, y los reprocesos también.
 - El permiso de administrador se asigna en el backend con `admin.auth().setCustomUserClaims(uid, { admin: true })`.
+
+## Panel de administración
+
+Todas las rutas `/admin/*` exigen una cuenta de administración (correo en `ADMIN_EMAILS` o custom claim `admin`); si no, `403`. Las cuentas de administración no se listan como clientes ni se pueden modificar desde el panel. Cada acción que cambia datos queda en la colección `auditoria`.
+
+| Método y ruta | Cuerpo | Respuesta |
+| --- | --- | --- |
+| `GET /admin/consumo` | — | Consumo de IA del mes por usuario (HU-23) |
+| `GET /admin/usuarios` | — | Clientes con plan, uso del mes, cargas, registro, último acceso y estado |
+| `PATCH /admin/usuarios/:uid` | `{ "plan"?: "gratuito\|emprende\|pro", "suspendido"?: true\|false }` | Cliente actualizado. Suspender deshabilita la cuenta en Firebase Authentication y cierra sus sesiones |
+| `POST /admin/usuarios/:uid/reiniciar-uso` | — | Cliente con el contador de filas del mes en 0 |
+| `GET /admin/metricas` | — | Ingresos estimados por plan, clientes, fichas y errores por día, tasa de error, tiempo promedio por producto y clientes sobre el 80 % del plan |
+| `GET /admin/lotes-con-error` | — | Lotes con filas en error de todos los clientes (últimos 90 días), con los motivos |
+| `POST /admin/lotes/:uid/:loteId/reprocesar` | — | Reprocesa las filas con error en nombre del cliente |
+| `GET /admin/estado` | — | Estado de la base de datos, modelo de IA, cola de procesamiento, cuota diaria y servidor |
+| `GET /admin/exportar?formato=xlsx\|csv` | — | Archivo con el consumo del mes por cliente (y hoja de resumen en .xlsx) |
+| `GET /admin/auditoria` | — | Últimas 100 acciones del administrador |
+
+Una cuenta suspendida recibe `403` con el mensaje "Tu cuenta está suspendida…" en cualquier ruta.

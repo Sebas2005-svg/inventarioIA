@@ -8,6 +8,8 @@ import { crearIA } from './services/ia.js';
 import { crearServicioUso } from './services/uso.js';
 import { crearProcesador } from './services/procesamiento.js';
 import { crearCatalogo } from './services/catalogo.js';
+import { crearAdmin } from './services/admin.js';
+import { crearCuentasFirebase } from './services/cuentas.js';
 import { crearApp } from './app.js';
 
 async function iniciar() {
@@ -24,8 +26,10 @@ async function iniciar() {
   });
   const catalogo = crearCatalogo({ repo, uso, procesador });
   const verificarToken = (token) => authAdmin().verifyIdToken(token);
+  const cuentas = crearCuentasFirebase(authAdmin());
+  const admin = crearAdmin({ repo, catalogo, procesador, cuentas, iaNombre: ia.nombre });
 
-  const app = crearApp({ repo, catalogo, uso, verificarToken, iaNombre: ia.nombre });
+  const app = crearApp({ repo, catalogo, uso, admin, verificarToken, iaNombre: ia.nombre });
   app.listen(config.puerto, () => {
     console.log(`\n  InventarioIA API lista en http://localhost:${config.puerto}/api`);
     console.log(`  Repositorio: ${repo.nombre} · IA: ${ia.nombre}`);

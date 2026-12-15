@@ -143,4 +143,17 @@ export function descargarResultado({ nombreArchivo, columnas, filas, fichas, for
   XLSX.writeFile(libro, `${base}_inventarioia.xlsx`);
 }
 
+/** Descarga una tabla simple (primera fila = encabezado) como .xlsx o .csv. */
+export function descargarTabla(filas, base, formato = 'xlsx', hojaNombre = 'Datos') {
+  if (formato === 'csv') {
+    descargarBlob(new Blob([generarCsv(filas)], { type: 'text/csv;charset=utf-8' }), `${base}.csv`);
+    return;
+  }
+  const hoja = XLSX.utils.aoa_to_sheet(filas);
+  hoja['!cols'] = filas[0].map((_, i) => ({ wch: i < 2 ? 30 : 15 }));
+  const libro = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(libro, hoja, hojaNombre.slice(0, 31));
+  XLSX.writeFile(libro, `${base}.xlsx`);
+}
+
 export { descargarBlob };

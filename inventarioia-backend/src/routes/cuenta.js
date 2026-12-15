@@ -1,7 +1,6 @@
 import { Router } from 'express';
-import { soloAdmin } from '../middleware/autenticacion.js';
 
-/** /api/uso (HU-20), /api/planes/cambiar (HU-21), /api/cuenta (RNF-06), /api/admin/consumo (HU-23) */
+/** /api/uso (HU-20), /api/planes/cambiar (HU-21), /api/cuenta (RNF-06) */
 export function rutasCuenta({ catalogo, uso }) {
   const r = Router();
   r.get('/uso', async (req, res) => res.json(await uso.obtener(req.usuario.uid)));
@@ -10,6 +9,5 @@ export function rutasCuenta({ catalogo, uso }) {
     await catalogo.eliminarDatos(req.usuario.uid);
     res.status(204).end();
   });
-  r.get('/admin/consumo', soloAdmin, async (_req, res) => res.json(await catalogo.consumoAdmin()));
   return r;
 }

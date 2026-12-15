@@ -8,6 +8,7 @@
  *   usuarios/{uid}/lotes/{loteId}                   lote: columnas, filas originales, validación, estado
  *   usuarios/{uid}/lotes/{loteId}/fichas/{fichaId}  ficha generada por fila
  *   usuarios/{uid}/individuales/{fichaId}           fichas del formulario individual
+ *   auditoria/{id}                                  acciones del panel de administración
  *
  * Al estar todo bajo usuarios/{uid}, las reglas de seguridad aíslan cada
  * cuenta (RNF-05).
@@ -68,6 +69,16 @@ export function crearRepositorioFirestore(db) {
       if (dia && solicitudes) cambios.porDia = { [dia]: FieldValue.increment(solicitudes) };
       await usuario(uid).collection('uso').doc(mes).set(cambios, { merge: true });
     },
+
+    async reiniciarFilas(uid, mes) {
+      await usuario(uid).collection('uso').doc(mes).set({ filas: 0 }, { merge: true });
+    },
+
+    /* ---------- Auditoría de administración ---------- */
+    async registrarAuditoria(entrada) {
+      await db.collection('auditoria').add(entrada);
+    },
+    listarAuditoria: (limite = 100) => leerTodos(db.collection('auditoria').orderBy('fecha', 'desc').limit(limite)),
 
     /* ---------- Lotes ---------- */
     async crearLote(uid, datos) {

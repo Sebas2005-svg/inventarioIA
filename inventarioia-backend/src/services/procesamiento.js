@@ -115,6 +115,8 @@ export function crearProcesador({ repo, ia, uso, filasPorSolicitud = 10, pausaMs
       if (!trabajando) bucle();
     },
     activo: (loteId) => activos.has(loteId),
+    /** Lotes en cola o en proceso (estado del sistema en el panel de administración). */
+    pendientes: () => cola.length + (trabajando ? 1 : 0),
     /** Espera a que la cola termine (para pruebas). */
     async esperarCola() {
       while (trabajando || cola.length) await esperar(20);

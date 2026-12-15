@@ -115,3 +115,22 @@ Este documento describe lo que el frontend espera del backend Node.js + Express 
 
 - Cada llamada a Gemini cuenta como una solicitud, y los reprocesos también.
 - El permiso de administrador se asigna en el backend con `admin.auth().setCustomUserClaims(uid, { admin: true })`.
+
+## Panel de administración
+
+Todas las rutas `/admin/*` exigen una cuenta de administración (correo en `ADMIN_EMAILS` o custom claim `admin`); si no, `403`. Las cuentas de administración no se listan como clientes ni se pueden modificar desde el panel. Cada acción que cambia datos queda en la colección `auditoria`.
+
+| Método y ruta | Cuerpo | Respuesta |
+| --- | --- | --- |
+| `GET /admin/consumo` | — | Consumo de IA del mes por usuario (HU-23) |
+| `GET /admin/usuarios` | — | Clientes con plan, uso del mes, cargas, registro, último acceso y estado |
+| `PATCH /admin/usuarios/:uid` | `{ "plan"?: "gratuito\|emprende\|pro", "suspendido"?: true\|false }` | Cliente actualizado. Suspender deshabilita la cuenta en Firebase Authentication y cierra sus sesiones |
+| `POST /admin/usuarios/:uid/reiniciar-uso` | — | Cliente con el contador de filas del mes en 0 |
+| `GET /admin/metricas` | — | Ingresos estimados por plan, clientes, fichas y errores por día, tasa de error, tiempo promedio por producto y clientes sobre el 80 % del plan |
+| `GET /admin/lotes-con-error` | — | Lotes con filas en error de todos los clientes (últimos 90 días), con los motivos |
+| `POST /admin/lotes/:uid/:loteId/reprocesar` | — | Reprocesa las filas con error en nombre del cliente |
+| `GET /admin/estado` | — | Estado de la base de datos, modelo de IA, cola de procesamiento, cuota diaria y servidor |
+| `GET /admin/exportar?formato=xlsx\|csv` | — | Archivo con el consumo del mes por cliente (y hoja de resumen en .xlsx) |
+| `GET /admin/auditoria` | — | Últimas 100 acciones del administrador |
+
+Una cuenta suspendida recibe `403` con el mensaje "Tu cuenta está suspendida…" en cualquier ruta.
