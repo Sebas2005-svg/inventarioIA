@@ -285,6 +285,8 @@ export function crearCatalogo({ repo, uso, procesador }) {
       const pct = (n) => Math.round((n / cuota) * 1000) / 10;
       const usuarios = [];
       for (const u of await repo.listarUsuarios()) {
+        // Las cuentas de administración no son clientes: no se listan ni suman al consumo.
+        if (config.adminEmails.includes(String(u.email || '').toLowerCase())) continue;
         const k = await repo.obtenerUso(u.uid, mes);
         const plan = planDe(u.plan);
         const solicitudesHoy = k.porDia?.[dia] || 0;

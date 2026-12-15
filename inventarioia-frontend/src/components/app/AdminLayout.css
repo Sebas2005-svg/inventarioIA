@@ -1,0 +1,65 @@
+/* Panel de administración: menú oscuro para distinguirlo del panel del cliente. */
+.app--admin .app__aside,
+.app--admin .app__drawer-panel {
+  background: #0f172a;
+  border-right-color: #1e293b;
+}
+
+.app--admin .lateral__user-info strong {
+  color: #fff;
+}
+
+.app--admin .lateral__user-info span {
+  color: #94a3b8;
+}
+
+.app--admin .lateral__link {
+  color: #cbd5e1;
+}
+
+.app--admin .lateral__link:hover {
+  background: #1e293b;
+  color: #fff;
+}
+
+.app--admin .lateral__link.is-active {
+  background: #1e293b;
+  color: #fff;
+}
+
+.app--admin .lateral__link.is-active svg {
+  color: #4ade80;
+}
+
+.app--admin .lateral__salir {
+  color: #cbd5e1;
+}
+
+.app--admin .lateral__salir:hover {
+  background: #1e293b;
+  color: #fca5a5;
+}
+
+.app--admin .app__drawer-close {
+  color: #fff;
+}
+
+.admin-badge {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #1e293b;
+  color: #4ade80;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.admin-avatar {
+  display: grid;
+  place-items: center;
+  background: #1e293b;
+  color: #4ade80;
+}

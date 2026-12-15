@@ -47,8 +47,8 @@ export default function Admin() {
         </div>
         <h2>Acceso denegado</h2>
         <p>{error.message}</p>
-        <Button to="/app" variant="secondary">
-          Volver al panel
+        <Button to="/login" variant="secondary">
+          Ingresar con otra cuenta
         </Button>
       </div>
     );
@@ -70,7 +70,7 @@ export default function Admin() {
     <>
       <div className="page-head">
         <div>
-          <h1>Administración</h1>
+          <h1>Panel de administración</h1>
           <p>
             Consumo de la API de IA en {MESES[mes - 1]} {anio}. Cuota diaria configurada: {numero(datos.cuotaDiaria)}{' '}
             solicitudes.

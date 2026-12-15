@@ -396,7 +396,8 @@ export function crearMockApi(obtenerUid, obtenerEmail = () => null) {
       await esperar(300);
       // Con Firebase activo, las cuentas no están en el navegador: se muestra al menos la sesión actual.
       if (!cuentas.some((c) => c.uid === u)) cuentas.push({ uid: u, email, negocio: '' });
-      const usuarios = cuentas.map((c) => {
+      // Las cuentas de administración no son clientes: no se listan ni suman al consumo.
+      const usuarios = cuentas.filter((c) => !esAdmin(c.email)).map((c) => {
         const d = datos(c.uid);
         d.lotes.forEach(avanzar);
         const plan = plans.find((p) => p.id === d.plan) || plans[0];

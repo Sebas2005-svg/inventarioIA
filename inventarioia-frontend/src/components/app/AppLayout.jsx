@@ -5,7 +5,7 @@ import Icon from '../ui/Icon';
 import ProgressBar from '../ui/ProgressBar';
 import { useAuth } from '../../context/AuthContext';
 import { UsoProvider, useUso } from '../../context/UsoContext';
-import { demoMode, esAdmin, useFirebase } from '../../config';
+import { demoMode, useFirebase } from '../../config';
 import { numero } from '../../lib/formato';
 import './AppLayout.css';
 
@@ -54,7 +54,7 @@ function Lateral({ onNavegar }) {
       </div>
 
       <nav className="lateral__nav" aria-label="Panel">
-        {[...enlaces, ...(esAdmin(usuario?.email) ? [{ to: '/app/admin', label: 'Administración', icon: 'shield' }] : [])].map((e) => (
+        {enlaces.map((e) => (
           <NavLink
             key={e.to}
             to={e.to}

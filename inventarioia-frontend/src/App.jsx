@@ -1,7 +1,8 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import ScrollToTop from './components/layout/ScrollToTop';
-import { RutaPrivada, RutaPublica } from './components/routing/Rutas';
+import { RutaPrivada, RutaPublica, RutaAdmin } from './components/routing/Rutas';
 import AppLayout from './components/app/AppLayout';
+import AdminLayout from './components/app/AdminLayout';
 import Landing from './pages/Landing/Landing';
 import Proximamente from './pages/Proximamente';
 import Privacidad from './pages/Privacidad';
@@ -47,7 +48,14 @@ export default function App() {
             <Route path="ficha" element={<FichaIndividual />} />
             <Route path="productos" element={<Productos />} />
             <Route path="cuenta" element={<MiCuenta />} />
-            <Route path="admin" element={<Admin />} />
+            <Route path="admin" element={<Navigate to="/admin" replace />} />
+          </Route>
+        </Route>
+
+        {/* Panel de administración (HU-23): cuenta y vista separadas del cliente */}
+        <Route element={<RutaAdmin />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Admin />} />
           </Route>
         </Route>
 
